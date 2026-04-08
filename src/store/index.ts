@@ -1,9 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit';
 import counterReducer from './slices/counterSlice';
+import academicReducer from './slices/academicSlice';
 
 export const store = configureStore({
   reducer: {
     counter: counterReducer,
+    academic: academicReducer,
   },
 });
 
