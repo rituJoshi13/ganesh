@@ -26,27 +26,59 @@ export default function RegisterForm() {
 
   return (
     <form action={handleSubmit} className="space-y-4">
-      {error && <div className="text-sm text-red-600 bg-red-50 p-2 rounded">{error}</div>}
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700">Full Name</label>
-        <input name="name" type="text" required className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+      {error && (
+        <div className="text-sm font-medium text-destructive bg-destructive/10 p-3 rounded-lg border border-destructive/20 animate-in fade-in slide-in-from-top-1">
+          {error}
+        </div>
+      )}
+      
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground/80 ml-1">Full Name</label>
+        <input 
+          name="name" 
+          type="text" 
+          required 
+          placeholder="John Doe"
+          className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all" 
+        />
       </div>
-      <div>
-        <label className="block text-sm font-medium text-gray-700">Email Address</label>
-        <input name="email" type="email" required className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground/80 ml-1">Email Address</label>
+        <input 
+          name="email" 
+          type="email" 
+          required 
+          placeholder="admin@ganesh.com"
+          className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all" 
+        />
       </div>
-      <div>
-        <label className="block text-sm font-medium text-gray-700">Password</label>
-        <input name="password" type="password" required minLength={6} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground/80 ml-1">Password</label>
+        <input 
+          name="password" 
+          type="password" 
+          required 
+          minLength={6} 
+          placeholder="••••••••"
+          className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all" 
+        />
       </div>
-      <div>
-        <label className="block text-sm font-medium text-gray-700">Phone (Optional)</label>
-        <input name="phone" type="text" className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium text-foreground/80 ml-1">Phone (Optional)</label>
+        <input 
+          name="phone" 
+          type="text" 
+          placeholder="+1 (555) 000-0000"
+          className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all" 
+        />
       </div>
-
-      <button disabled={loading} type="submit" className="w-full rounded-md bg-blue-600 py-2 px-4 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50">
-        {loading ? 'Registering...' : 'Register as Admin'}
+      
+      <button 
+        disabled={loading} 
+        type="submit" 
+        className="w-full rounded-xl bg-primary py-3 px-4 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90 hover:shadow-primary/30 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all disabled:opacity-50 disabled:pointer-events-none mt-2"
+      >
+        {loading ? 'Setting up...' : 'Complete Register'}
       </button>
     </form>
   );
