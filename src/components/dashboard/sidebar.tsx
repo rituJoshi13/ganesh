@@ -45,8 +45,8 @@ const groups = [
   {
     title: 'Operations',
     items: [
-      { name: 'Timetables', href: '/dashboard/timetables', icon: Clock },
-      { name: 'Attendance', href: '/dashboard/attendance', icon: ClipboardCheck },
+      { name: 'Academic Timetable', href: '/dashboard/timetable', icon: Calendar },
+      { name: 'Student Attendance', href: '/dashboard/attendance', icon: ClipboardCheck },
     ]
   }
 ];

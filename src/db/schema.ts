@@ -112,9 +112,25 @@ export const timetables = pgTable('timetables', {
   subjectId: integer('subject_id').references(() => subjects.id).notNull(),
   teacherId: integer('teacher_id').references(() => teacherProfiles.id).notNull(),
   academicYearId: integer('academic_year_id').references(() => academicYears.id).notNull(),
+  periodId: integer('period_id').references(() => periods.id).notNull(),
   dayOfWeek: dayOfWeekEnum('day_of_week').notNull(),
+  startTime: time('start_time'),
+  endTime: time('end_time'),
+});
+
+export const periods = pgTable('periods', {
+  id: serial('id').primaryKey(),
+  gradeId: integer('grade_id').references(() => grades.id, { onDelete: 'cascade' }).notNull(),
+  name: text('name').notNull(), // e.g. "Period 1"
   startTime: time('start_time').notNull(),
   endTime: time('end_time').notNull(),
+  isBreak: boolean('is_break').default(false).notNull(),
+});
+
+export const gradeSubjects = pgTable('grade_subjects', {
+  id: serial('id').primaryKey(),
+  gradeId: integer('grade_id').references(() => grades.id, { onDelete: 'cascade' }).notNull(),
+  subjectId: integer('subject_id').references(() => subjects.id, { onDelete: 'cascade' }).notNull(),
 });
 
 export const attendance = pgTable('attendance', {
@@ -127,6 +143,10 @@ export const attendance = pgTable('attendance', {
   markedBy: integer('marked_by').references(() => users.id).notNull(), // User ID of teacher/staff who marked it
   remarks: text('remarks'),
   createdAt: timestamp('created_at').defaultNow(),
+}, (table) => {
+  return {
+    attendance_unique_idx: uniqueIndex('attendance_unique_idx').on(table.studentId, table.date, table.academicYearId),
+  }
 });
 
 // ==========================================
@@ -152,6 +172,8 @@ export const usersRelations = relations(users, ({ one, many }) => ({
 
 export const gradesRelations = relations(grades, ({ many }) => ({
   sections: many(sections),
+  periods: many(periods),
+  gradeSubjects: many(gradeSubjects),
 }));
 
 export const sectionsRelations = relations(sections, ({ one, many }) => ({
@@ -223,6 +245,29 @@ export const timetablesRelations = relations(timetables, ({ one }) => ({
   academicYear: one(academicYears, {
     fields: [timetables.academicYearId],
     references: [academicYears.id],
+  }),
+  period: one(periods, {
+    fields: [timetables.periodId],
+    references: [periods.id],
+  }),
+}));
+
+export const periodsRelations = relations(periods, ({ one, many }) => ({
+  grade: one(grades, {
+    fields: [periods.gradeId],
+    references: [grades.id],
+  }),
+  timetableEntries: many(timetables),
+}));
+
+export const gradeSubjectsRelations = relations(gradeSubjects, ({ one }) => ({
+  grade: one(grades, {
+    fields: [gradeSubjects.gradeId],
+    references: [grades.id],
+  }),
+  subject: one(subjects, {
+    fields: [gradeSubjects.subjectId],
+    references: [subjects.id],
   }),
 }));
 
