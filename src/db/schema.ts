@@ -18,6 +18,8 @@ import {
 export const roleEnum = pgEnum('role', ['admin', 'staff', 'teacher', 'student', 'parent']);
 export const attendanceStatusEnum = pgEnum('attendance_status', ['present', 'absent', 'late', 'half_day']);
 export const dayOfWeekEnum = pgEnum('day_of_week', ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']);
+export const genderEnum = pgEnum('gender', ['male', 'female', 'other']);
+export const studentStatusEnum = pgEnum('student_status', ['active', 'promoted', 'graduated', 'withdrawn', 'dropped']);
 
 // ==========================================
 // 2. TABLES
@@ -32,6 +34,7 @@ export const users = pgTable('users', {
   phone: text('phone'),
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),
+  deletedAt: timestamp('deleted_at'),
 });
 
 export const academicYears = pgTable('academic_years', {
@@ -56,9 +59,10 @@ export const grades = pgTable('grades', {
 
 export const sections = pgTable('sections', {
   id: serial('id').primaryKey(),
-  gradeId: integer('grade_id').references(() => grades.id).notNull(),
+  gradeId: integer('grade_id').references(() => grades.id, { onDelete: 'cascade' }).notNull(),
   name: text('name').notNull(), // e.g., "A", "B"
   capacity: integer('capacity'),
+  classTeacherId: integer('class_teacher_id').references(() => teacherProfiles.id),
 });
 
 export const subjects = pgTable('subjects', {
@@ -71,15 +75,35 @@ export const studentProfiles = pgTable('student_profiles', {
   id: serial('id').primaryKey(),
   userId: integer('user_id').references(() => users.id).notNull().unique(),
   parentId: integer('parent_id').references(() => users.id),
-  sectionId: integer('section_id').references(() => sections.id),
-  enrollmentNumber: text('enrollment_number').unique().notNull(),
+  enrollmentNumber: text('enrollment_number').unique().notNull(), // Master Admission Number
+  dateOfBirth: date('date_of_birth'),
+  gender: genderEnum('gender'),
+  address: text('address'),
+  bloodGroup: text('blood_group'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export const enrollments = pgTable('enrollments', {
+  id: serial('id').primaryKey(),
+  studentProfileId: integer('student_profile_id').references(() => studentProfiles.id).notNull(),
+  sectionId: integer('section_id').references(() => sections.id).notNull(),
   academicYearId: integer('academic_year_id').references(() => academicYears.id).notNull(),
+  rollNumber: text('roll_number'),
+  status: studentStatusEnum('status').default('active').notNull(),
+  enrollmentDate: timestamp('enrollment_date').defaultNow(),
 });
 
 export const teacherProfiles = pgTable('teacher_profiles', {
   id: serial('id').primaryKey(),
   userId: integer('user_id').references(() => users.id).notNull().unique(),
   employeeId: text('employee_id').unique().notNull(),
+  isClassTeacher: boolean('is_class_teacher').default(false).notNull(),
+});
+
+export const staffProfiles = pgTable('staff_profiles', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').references(() => users.id).notNull(),
+  designation: text('designation').notNull(),
 });
 
 export const timetables = pgTable('timetables', {
@@ -118,6 +142,10 @@ export const usersRelations = relations(users, ({ one, many }) => ({
     fields: [users.id],
     references: [teacherProfiles.userId],
   }),
+  staffProfile: one(staffProfiles, {
+    fields: [users.id],
+    references: [staffProfiles.userId],
+  }),
   children: many(studentProfiles, { relationName: 'parent_children' }), // For parents
   attendanceMarked: many(attendance), // Attendance records created by this user
 }));
@@ -131,7 +159,11 @@ export const sectionsRelations = relations(sections, ({ one, many }) => ({
     fields: [sections.gradeId],
     references: [grades.id],
   }),
-  students: many(studentProfiles),
+  classTeacher: one(teacherProfiles, {
+    fields: [sections.classTeacherId],
+    references: [teacherProfiles.id],
+  }),
+  enrollments: many(enrollments),
   timetables: many(timetables),
   attendanceRecords: many(attendance),
 }));
@@ -146,16 +178,25 @@ export const studentProfilesRelations = relations(studentProfiles, ({ one, many 
     references: [users.id],
     relationName: 'parent_children',
   }),
+  enrollments: many(enrollments),
+  attendanceRecords: many(attendance),
+}));
+
+export const enrollmentsRelations = relations(enrollments, ({ one }) => ({
+  studentProfile: one(studentProfiles, {
+    fields: [enrollments.studentProfileId],
+    references: [studentProfiles.id],
+  }),
   section: one(sections, {
-    fields: [studentProfiles.sectionId],
+    fields: [enrollments.sectionId],
     references: [sections.id],
   }),
   academicYear: one(academicYears, {
-    fields: [studentProfiles.academicYearId],
+    fields: [enrollments.academicYearId],
     references: [academicYears.id],
   }),
-  attendance: many(attendance),
 }));
+
 
 export const teacherProfilesRelations = relations(teacherProfiles, ({ one, many }) => ({
   user: one(users, {
@@ -163,6 +204,7 @@ export const teacherProfilesRelations = relations(teacherProfiles, ({ one, many 
     references: [users.id],
   }),
   timetables: many(timetables),
+  classSection: one(sections), // Back reference (a teacher can be class teacher for one section)
 }));
 
 export const timetablesRelations = relations(timetables, ({ one }) => ({
@@ -199,6 +241,13 @@ export const attendanceRelations = relations(attendance, ({ one }) => ({
   }),
   marker: one(users, {
     fields: [attendance.markedBy],
+    references: [users.id],
+  }),
+}));
+
+export const staffProfilesRelations = relations(staffProfiles, ({ one }) => ({
+  user: one(users, {
+    fields: [staffProfiles.userId],
     references: [users.id],
   }),
 }));

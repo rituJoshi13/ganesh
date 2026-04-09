@@ -37,7 +37,7 @@ const groups = [
   {
     title: 'User Management',
     items: [
-      { name: 'All Users', href: '/dashboard/users', icon: Users },
+      { name: 'Staff Management', href: '/dashboard/staff', icon: Users },
       { name: 'Teachers', href: '/dashboard/teachers', icon: GraduationCap },
       { name: 'Students', href: '/dashboard/students', icon: UserRound },
     ]

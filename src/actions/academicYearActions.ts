@@ -6,12 +6,13 @@ import { eq, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 export async function getAcademicYears() {
-  return await db.select().from(academicYears).orderBy(academicYears.startDate);
+  const result = await db.select().from(academicYears).orderBy(academicYears.startDate);
+  return JSON.parse(JSON.stringify(result));
 }
 
 export async function getActiveYear() {
   const [active] = await db.select().from(academicYears).where(eq(academicYears.isActive, true)).limit(1);
-  return active || null;
+  return active ? JSON.parse(JSON.stringify(active)) : null;
 }
 
 export async function createAcademicYear(formData: FormData) {
